@@ -139,6 +139,8 @@
             text += ' ' + (OD.isSaved() ? t('ownData.statusSaved') : t('ownData.statusUnsaved'));
             statusEl.textContent = text;
             buttons.remove.disabled = empty;
+            buttons.download.disabled = empty;
+            buttons.print.disabled = empty;
         }
 
         // --- 2. About you ---
@@ -517,6 +519,83 @@
             showStep('answers');
             topicSelect.focus();
         }
+
+        // --- 9. download ---
+        if (buttons.download) {
+            buttons.download.addEventListener('click', function () {
+                window.AYA_OWN_DATA_FILE.download();
+                messageEl.textContent = t('ownData.downloaded');
+            });
+        }
+
+        // --- 10. upload ---
+        function handleFile(file) {
+            if (!file) return;
+            if (file.size > 1000000) {
+                messageEl.textContent = t('ownData.uploadTooLarge');
+                return;
+            }
+            file.text().then(function (text) {
+                var parsed = null;
+                try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+                var result = parsed ? window.AYA_OWN_DATA_FILE.fromBundle(parsed) : null;
+                if (!result || !result.ok) {
+                    messageEl.textContent = t('ownData.uploadUnreadable');
+                    return;
+                }
+                var counts = OD.merge(result);
+                var msg;
+                if (counts.added === 0 && counts.already === 0 && result.skipped === 0) {
+                    msg = t('ownData.uploadNothing');
+                } else {
+                    msg = t('ownData.uploadAdded', { count: counts.added });
+                    if (counts.already > 0) msg += ' ' + t('ownData.uploadAlready', { count: counts.already });
+                    if (result.skipped > 0) msg += ' ' + t('ownData.uploadSkipped', { count: result.skipped });
+                }
+                messageEl.textContent = msg;
+            }).catch(function () {
+                messageEl.textContent = t('ownData.uploadUnreadable');
+            });
+        }
+        if (buttons.upload && fileInput) {
+            buttons.upload.addEventListener('click', function () { fileInput.click(); });
+            fileInput.addEventListener('change', function () {
+                handleFile(fileInput.files && fileInput.files[0]);
+                fileInput.value = ''; // the same file can be chosen again
+            });
+        }
+
+        // --- 11. print or save as PDF ---
+        var printHeader = document.querySelector('.own-print-header');
+        function fillPrintHeader() {
+            if (!printHeader) return;
+            printHeader.textContent = '';
+            var heading = el('h2', '', t('ownData.printTitle'));
+            printHeader.appendChild(heading);
+            printHeader.appendChild(el('p', '', t('ownData.printNote', {
+                date: OD.formatDate(OD.localDateString(new Date()))
+            })));
+            var d = OD.details();
+            var items = [];
+            detailSelects.forEach(function (sel) {
+                var key = sel.getAttribute('data-detail');
+                if (d[key] === undefined) return;
+                var label = sel.closest('.own-field').querySelector('label');
+                items.push((label ? label.textContent : key) + ': ' + sel.options[sel.selectedIndex].textContent);
+            });
+            if (items.length) {
+                var list = el('ul');
+                items.forEach(function (item) { list.appendChild(el('li', '', item)); });
+                printHeader.appendChild(list);
+            }
+        }
+        if (buttons.print) {
+            buttons.print.addEventListener('click', function () {
+                fillPrintHeader();
+                window.print();
+            });
+        }
+        window.addEventListener('beforeprint', fillPrintHeader);
 
         // --- 12. remove my data ---
         if (buttons.remove) {

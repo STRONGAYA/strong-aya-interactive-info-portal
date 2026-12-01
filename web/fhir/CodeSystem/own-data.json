@@ -1,0 +1,105 @@
+{
+  "resourceType": "CodeSystem",
+  "url": "https://strongaya.github.io/strong-aya-info-portal/fhir/CodeSystem/own-data",
+  "version": "1.0.0",
+  "name": "StrongAyaOwnData",
+  "title": "STRONG-AYA Info Portal: own data codes",
+  "status": "active",
+  "experimental": true,
+  "caseSensitive": true,
+  "content": "complete",
+  "concept": [
+    {
+      "code": "hads-anxiety",
+      "display": "HADS anxiety subscale score (0-21)"
+    },
+    {
+      "code": "hads-depression",
+      "display": "HADS depression subscale score (0-21)"
+    },
+    {
+      "code": "eortc-qlq-c30-pf",
+      "display": "EORTC QLQ-C30 physical functioning scale score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-c30-rf",
+      "display": "EORTC QLQ-C30 role functioning scale score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-c30-ef",
+      "display": "EORTC QLQ-C30 emotional functioning scale score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-aya-worry",
+      "display": "EORTC QLQ-AYA worry scale score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-aya-relationships",
+      "display": "EORTC QLQ-AYA relationships scale score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-aya-self-esteem",
+      "display": "EORTC QLQ-AYA self-esteem scale score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-aya-romantic-life",
+      "display": "EORTC QLQ-AYA romantic life item score (0-100)"
+    },
+    {
+      "code": "eortc-qlq-aya-sex-life",
+      "display": "EORTC QLQ-AYA sex life item score (0-100)"
+    },
+    {
+      "code": "sex",
+      "display": "Sex (self-reported)"
+    },
+    {
+      "code": "sex-male",
+      "display": "Male"
+    },
+    {
+      "code": "sex-female",
+      "display": "Female"
+    },
+    {
+      "code": "sex-intersex",
+      "display": "Intersex"
+    },
+    {
+      "code": "cancer-type",
+      "display": "Tumour type group (self-reported)"
+    },
+    {
+      "code": "cancer-type-blood",
+      "display": "Blood cancers (leukaemia, lymphoma)"
+    },
+    {
+      "code": "cancer-type-solid",
+      "display": "Solid tumours"
+    },
+    {
+      "code": "cancer-type-skin",
+      "display": "Skin cancer (melanoma)"
+    },
+    {
+      "code": "cancer-type-brain",
+      "display": "Brain and nervous system tumours"
+    },
+    {
+      "code": "treatment-chemotherapy",
+      "display": "Received chemotherapy (self-reported)"
+    },
+    {
+      "code": "treatment-radiotherapy",
+      "display": "Received radiotherapy (self-reported)"
+    },
+    {
+      "code": "treatment-hormone-therapy",
+      "display": "Received hormone therapy (self-reported)"
+    },
+    {
+      "code": "mental-health-support",
+      "display": "Received mental health support (self-reported)"
+    }
+  ]
+}

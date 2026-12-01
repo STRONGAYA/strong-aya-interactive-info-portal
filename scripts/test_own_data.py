@@ -572,5 +572,250 @@ class PageSetTest(unittest.TestCase):
                 self.assertIn('dataUrl', line, (rel, line))
 
 
+SAMPLE_PATH = os.path.join(REPO, 'docs', 'examples', 'own_data_sample.json')
+
+
+def file_engine():
+    ctx = engine('js/own_data.js', 'js/own_data_file.js')
+    return ctx
+
+
+def jlit(obj):
+    """A JS expression that evaluates to `obj` (through JSON, safely quoted)."""
+    return 'JSON.parse(%s)' % json.dumps(json.dumps(obj))
+
+
+def normalize_fhir(obj):
+    """Replace the urn:uuid values and the three time stamps, so a built file
+    and the sample can be compared field for field."""
+    if isinstance(obj, dict):
+        out = {}
+        for key, value in obj.items():
+            if key in ('timestamp', 'issued', 'recorded') and isinstance(value, str):
+                out[key] = 'TIME'
+            elif isinstance(value, str) and value.startswith('urn:uuid:'):
+                out[key] = 'urn:uuid:X'
+            else:
+                out[key] = normalize_fhir(value)
+        return out
+    if isinstance(obj, list):
+        return [normalize_fhir(v) for v in obj]
+    return obj
+
+
+class FileTest(unittest.TestCase):
+    """6.2: the FHIR file — toBundle, fromBundle, the sample, hostile input (3.9, 3.10)."""
+
+    def setUp(self):
+        self.ctx = file_engine()
+
+    def from_bundle(self, obj):
+        return js(self.ctx, 'AYA_OWN_DATA_FILE.fromBundle(%s)' % jlit(obj))
+
+    def sample(self):
+        with open(SAMPLE_PATH, encoding='utf-8') as handle:
+            return json.load(handle)
+
+    def test_round_trip_every_topic_and_detail(self):
+        ctx = self.ctx
+        ctx.eval("AYA_OWN_DATA._setToday('2026-12-01')")
+        topics = js(ctx, 'Object.keys(AYA_OWN_DATA.TOPICS)')
+        for i, topic in enumerate(topics):
+            value = (10 + i) if topic in ('anxiety', 'depression') else (66.67 if topic in ('romantic_life', 'sex_life') else 50 + i)
+            js(ctx, 'AYA_OWN_DATA.addEntry(%s, "2026-11-%02d", %s)' % (json.dumps(topic), i + 1, json.dumps(value)))
+        for key, value in [('sex', 'intersex'), ('cancerType', 'blood'), ('chemotherapy', True),
+                           ('radiotherapy', False), ('hormonetherapy', True), ('mental_health_support', False)]:
+            js(ctx, 'AYA_OWN_DATA.setDetail(%s, %s)' % (json.dumps(key), json.dumps(value)))
+        state = js(ctx, '({ entries: AYA_OWN_DATA.entries(), details: AYA_OWN_DATA.details() })')
+        result = js(ctx, '(function () {\n'
+                         '    var state = %s;\n'
+                         '    var n = 0;\n'
+                         '    var bundle = AYA_OWN_DATA_FILE.toBundle(state, new Date(2026, 11, 1, 12, 0, 0), function () { n++; return "fixed-" + n; });\n'
+                         '    var back = AYA_OWN_DATA_FILE.fromBundle(bundle);\n'
+                         '    return { ok: back.ok, entries: back.entries, details: back.details, skipped: back.skipped };\n'
+                         '})()' % jlit(state))
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['skipped'], 0)
+        self.assertEqual(result['entries'], state['entries'])
+        self.assertEqual(result['details'], state['details'])
+
+    def test_sample_read(self):
+        result = self.from_bundle(self.sample())
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['skipped'], 0)
+        self.assertEqual(result['details'], {
+            'sex': 'intersex', 'cancerType': 'blood', 'chemotherapy': True,
+            'radiotherapy': False, 'hormonetherapy': False, 'mental_health_support': True
+        })
+        self.assertEqual(result['entries'], [
+            {'topic': 'anxiety', 'date': '2026-11-20', 'value': 9},
+            {'topic': 'physical_functioning', 'date': '2026-11-20', 'value': 86.67},
+            {'topic': 'romantic_life', 'date': '2026-11-20', 'value': 66.67}
+        ])
+
+    def sample_state(self):
+        return {
+            'details': {
+                'sex': 'intersex', 'cancerType': 'blood', 'chemotherapy': True,
+                'radiotherapy': False, 'hormonetherapy': False, 'mental_health_support': True
+            },
+            'entries': [
+                {'topic': 'anxiety', 'date': '2026-11-20', 'value': 9},
+                {'topic': 'physical_functioning', 'date': '2026-11-20', 'value': 86.67},
+                {'topic': 'romantic_life', 'date': '2026-11-20', 'value': 66.67}
+            ]
+        }
+
+    def to_bundle_js(self, state, uuids=None):
+        if uuids is None:
+            return ('(function () { var state = %s; var n = 0;\n'
+                    '    return AYA_OWN_DATA_FILE.toBundle(state, new Date(2026, 11, 1, 12, 0, 0), function () { n++; return "u" + n; });\n'
+                    '})()' % jlit(state))
+        return ('(function () { var state = %s; var uuids = %s; var i = 0;\n'
+                '    return AYA_OWN_DATA_FILE.toBundle(state, new Date(2026, 11, 1, 12, 0, 0), function () { return uuids[i++]; });\n'
+                '})()' % (jlit(state), jlit(uuids)))
+
+    def test_sample_structure(self):
+        sample = self.sample()
+        uuids = [e['fullUrl'][len('urn:uuid:'):] for e in sample['entry']]
+        result = js(self.ctx, self.to_bundle_js(self.sample_state(), uuids))
+        self.assertEqual(normalize_fhir(result), normalize_fhir(sample))
+
+    def test_shape(self):
+        bundle = js(self.ctx, self.to_bundle_js(self.sample_state()))
+        self.assertEqual(bundle['resourceType'], 'Bundle')
+        self.assertEqual(bundle['type'], 'collection')
+        full_urls = [e['fullUrl'] for e in bundle['entry']]
+        self.assertEqual(len(set(full_urls)), len(full_urls))
+        patient = bundle['entry'][0]['resource']
+        for field in ('gender', 'name', 'birthDate', 'identifier'):
+            self.assertNotIn(field, patient)
+        observations = [e['resource'] for e in bundle['entry'] if e['resource']['resourceType'] == 'Observation']
+        self.assertEqual(len(observations), 9)
+        refs = set()
+
+        def collect(node):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    if key == 'reference':
+                        refs.add(value)
+                    else:
+                        collect(value)
+            elif isinstance(node, list):
+                for v in node:
+                    collect(v)
+
+        collect(bundle)
+        self.assertTrue(refs)
+        self.assertLessEqual(refs, set(full_urls))
+        value_fields = ('valueQuantity', 'valueInteger', 'valueCodeableConcept', 'valueBoolean')
+        for obs in observations:
+            for field in ('status', 'category', 'code', 'subject', 'performer', 'effectiveDateTime'):
+                self.assertIn(field, obs)
+            self.assertEqual(sum(1 for f in value_fields if f in obs), 1)
+
+    def test_not_a_bundle(self):
+        for bad in [None, [1, 2], {}, {'resourceType': 'Patient'}, {'resourceType': 'Bundle'}]:
+            result = self.from_bundle(bad)
+            self.assertEqual(result, {'ok': False, 'error': 'notBundle'}, bad)
+
+    def observations(self, sample):
+        return [e for e in sample['entry'] if e['resource']['resourceType'] == 'Observation']
+
+    def own_coding(self, obs):
+        for c in obs['resource']['code']['coding']:
+            if c['system'].endswith('/own-data'):
+                return c
+        return None
+
+    def by_code(self, sample, code):
+        return next(o for o in self.observations(sample)
+                    if (self.own_coding(o) or {}).get('code') == code)
+
+    def test_standard_code_fallback_and_order(self):
+        sample = self.sample()
+        # the own code removed from the HADS score, which has a SNOMED CT code: still read
+        hads = self.by_code(sample, 'hads-anxiety')
+        own_system = self.own_coding(hads)['system']
+        hads['resource']['code']['coding'] = [c for c in hads['resource']['code']['coding'] if c['system'] != own_system]
+        # reversed codings on the QLQ-C30 score: still read
+        self.by_code(sample, 'eortc-qlq-c30-pf')['resource']['code']['coding'].reverse()
+        result = self.from_bundle(sample)
+        self.assertTrue(result['ok'])
+        self.assertEqual(result['skipped'], 0)
+        topics = [e['topic'] for e in result['entries']]
+        self.assertIn('anxiety', topics)
+        self.assertIn('physical_functioning', topics)
+        # the own code removed from the QLQ-AYA score, which has no standard code: ignored, not counted
+        sample2 = self.sample()
+        aya = self.by_code(sample2, 'eortc-qlq-aya-romantic-life')
+        aya_system = self.own_coding(aya)['system']
+        aya['resource']['code']['coding'] = [c for c in aya['resource']['code']['coding'] if c['system'] != aya_system]
+        result2 = self.from_bundle(sample2)
+        self.assertTrue(result2['ok'])
+        self.assertEqual([e['topic'] for e in result2['entries']], ['anxiety', 'physical_functioning'])
+        self.assertEqual(result2['skipped'], 0)
+
+    def test_hostile_values_are_skipped(self):
+        cases = [
+            ('value as text', lambda o: o['resource'].update({'valueQuantity': {'value': '9', 'unit': 'score', 'system': 'http://unitsofmeasure.org', 'code': '1'}})),
+            ('value 22', lambda o: o['resource']['valueQuantity'].update({'value': 22})),
+            ('value -1', lambda o: o['resource']['valueQuantity'].update({'value': -1})),
+            ('value 1e9', lambda o: o['resource']['valueQuantity'].update({'value': 1e9})),
+            ('future date', lambda o: o['resource'].update({'effectiveDateTime': '2099-01-01'})),
+        ]
+        for name, mutate in cases:
+            sample = self.sample()
+            mutate(self.by_code(sample, 'hads-anxiety'))
+            result = self.from_bundle(sample)
+            self.assertTrue(result['ok'], name)
+            self.assertEqual(result['skipped'], 1, name)
+            self.assertNotIn('anxiety', [e['topic'] for e in result['entries']], name)
+        # a boolean as the text "true" on a yes/no detail: skipped
+        sample = self.sample()
+        self.by_code(sample, 'treatment-chemotherapy')['resource']['valueBoolean'] = 'true'
+        result = self.from_bundle(sample)
+        self.assertEqual(result['skipped'], 1)
+        self.assertNotIn('chemotherapy', result['details'])
+
+    def test_hostile_codes_find_nothing(self):
+        sample = self.sample()
+        # an answer code of "__proto__" finds nothing (no exception, nothing added)
+        self.by_code(sample, 'sex')['resource']['valueCodeableConcept']['coding'][0]['code'] = '__proto__'
+        # a question code of "constructor" is no known code
+        self.by_code(sample, 'treatment-chemotherapy')['resource']['code']['coding'][0]['code'] = 'constructor'
+        result = self.from_bundle(sample)
+        self.assertTrue(result['ok'])
+        self.assertNotIn('sex', result['details'])
+        self.assertNotIn('chemotherapy', result['details'])
+
+    def test_file_text_is_never_read(self):
+        sample = self.sample()
+        for e in sample['entry']:
+            if 'text' in e['resource']:
+                e['resource']['text']['div'] = '<div xmlns="http://www.w3.org/1999/xhtml"><img src=x onerror=alert(1)></div>'
+        result = self.from_bundle(sample)
+        self.assertTrue(result['ok'])
+        self.assertNotIn('<img', json.dumps(result))
+
+    def test_code_system_file_matches_the_code(self):
+        with open(os.path.join(WEB, 'fhir', 'CodeSystem', 'own-data.json'), encoding='utf-8') as handle:
+            cs = json.load(handle)
+        self.assertEqual(cs['url'], js(self.ctx, 'AYA_OWN_DATA_FILE.CODE_SYSTEM'))
+        self.assertEqual(cs['version'], js(self.ctx, 'AYA_OWN_DATA_FILE.FILE_FORMAT_VERSION'))
+        expected = js(self.ctx, '(function () {\n'
+                               '    var out = {};\n'
+                               '    var T = AYA_OWN_DATA.TOPICS, D = AYA_OWN_DATA.DETAILS;\n'
+                               '    Object.keys(T).forEach(function (id) { out[T[id].code] = T[id].display; });\n'
+                               '    Object.keys(D).forEach(function (key) {\n'
+                               '        out[D[key].code] = D[key].display;\n'
+                               '        if (D[key].type === "choice") D[key].values.forEach(function (v) { out[D[key].answers[v].code] = D[key].answers[v].display; });\n'
+                               '    });\n'
+                               '    return out;\n'
+                               '})()')
+        actual = {c['code']: c['display'] for c in cs['concept']}
+        self.assertEqual(actual, expected)
+
+
 if __name__ == '__main__':
     unittest.main()
