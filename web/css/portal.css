@@ -799,10 +799,6 @@ html.mode-dark .page img {
     transform: none;
 }
 
-.own-data-card[hidden] {
-    display: none;
-}
-
 .own-data-card {
     display: flex;
     align-items: center;
@@ -831,6 +827,598 @@ html.mode-dark .page img {
     font-size: 0.8667rem;
     font-style: italic;
     margin: 0;
+    color: var(--text-grey);
+}
+
+/* ============================================================
+   OWN DATA (own_data.html, and the personal block on the topic pages)
+   ============================================================ */
+
+a.own-data-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.own-data-card:hover {
+    border-color: var(--brand-orange);
+}
+
+/* the "My data" button in the toolbar: slightly bolder than the others,
+   because controlling one's own data matters on every page */
+.own-data-btn {
+    font-weight: 700;
+    border-color: var(--brand-orange);
+    background: rgba(247, 116, 30, 0.08);
+    color: var(--brand-orange-text);
+}
+
+.own-data-btn i {
+    color: var(--brand-orange-icon);
+}
+
+.own-data-btn:hover {
+    background: rgba(247, 116, 30, 0.16);
+}
+
+/* on the own-data page the "My data" button opens the panel with the data
+   actions instead of linking to the page (the actions used to sit in the
+   privacy box, which made the page busy) */
+.own-actions-wrap {
+    position: relative;
+}
+
+.own-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--border-grey);
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    padding: 14px 18px;
+    min-width: 23rem;
+    max-width: min(27rem, calc(100vw - 32px));
+    text-align: left;
+    z-index: 200;
+}
+
+.own-graphic {
+    margin: 0 auto 10px;
+    text-align: center;
+    font-size: 2.2rem;
+    line-height: 1;
+    color: var(--brand-orange-icon);
+}
+
+.own-panel-heading {
+    margin: 0 0 6px;
+    font-weight: 700;
+    color: var(--brand-orange-text);
+}
+
+.own-panel-list {
+    margin: 0 0 10px;
+    padding-left: 20px;
+    font-size: 0.9333rem;
+}
+
+.own-panel-list li {
+    margin-bottom: 4px;
+}
+
+.own-panel .own-status {
+    margin: 0 0 10px;
+    min-height: 1.6em;
+}
+
+.own-panel .own-actions {
+    margin-top: 0;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.own-panel .own-file-note {
+    margin: 10px 0 0;
+}
+
+/* wide enough that the intro sentence stays on one line on a normal screen */
+.own-intro {
+    max-width: 64rem;
+    margin: 0 auto 10px;
+    text-align: center;
+}
+
+.own-intro a {
+    color: var(--brand-orange-text);
+}
+
+/* one short line under the intro: where the data is, without a whole box */
+.own-where-line {
+    max-width: 56rem;
+    margin: 0 auto 2px;
+    text-align: center;
+    font-size: 0.9333rem;
+    color: var(--text-grey);
+}
+
+.own-where-line i {
+    color: var(--brand-orange-icon);
+    margin-right: 4px;
+}
+
+.own-more-line {
+    max-width: 56rem;
+    margin: 0 auto 30px;
+    line-height: 1.3;
+    text-align: center;
+    font-size: 0.9333rem;
+}
+
+.own-more-line a {
+    color: var(--brand-orange-text);
+}
+
+/* the two steps of the page as a boxed toggle in the tile: "1 Add my
+   answers" (the forms) and "2 See my results" (the scores); the active
+   step fills with the brand orange */
+.own-steps {
+    display: flex;
+    width: fit-content;
+    margin: 0 auto 30px;
+    padding: 4px;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid var(--border-control);
+    border-radius: 999px;
+}
+
+.own-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.own-step:hover {
+    color: var(--brand-orange-text);
+}
+
+.own-step.active {
+    background: rgba(247, 116, 30, 0.12);
+    color: var(--brand-orange-text);
+}
+
+.own-step.active:hover {
+    color: var(--brand-orange-text);
+}
+
+.own-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    border: 1px solid var(--border-control);
+    background: var(--bg-cream);
+    color: var(--brand-orange-text);
+    font-size: 0.85rem;
+}
+
+.own-step.active .own-step-num {
+    border-color: var(--brand-orange);
+    background: #fff;
+    color: var(--brand-orange-text);
+}
+
+.own-step-group {
+    scroll-margin-top: 90px;
+}
+
+.own-section {
+    max-width: 64rem;
+    margin: 0 auto;
+}
+
+/* on the own-data page the sections use the full width of the tile,
+   so the score blocks do not leave half of it empty */
+.own-data-page .own-section {
+    max-width: none;
+}
+
+/* a little more air between the layers of the own-data page */
+.own-data-page .own-card > .tile-divider {
+    margin: 30px 48px;
+}
+
+/* the results step shows one topic at a time: a card per topic on top,
+   the selected topic's block below, full width */
+.own-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+}
+
+.own-cards[hidden] {
+    display: none;
+}
+
+.own-card-btn {
+    padding: 10px 14px;
+    border: 1px solid var(--border-control);
+    border-radius: 12px;
+    background: var(--bg-cream);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.own-card-btn:hover {
+    border-color: var(--brand-orange);
+}
+
+.own-card-btn.active {
+    background: rgba(247, 116, 30, 0.12);
+    border-color: var(--brand-orange);
+}
+
+.own-card-btn strong {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--brand-orange-text);
+}
+
+.own-card-line {
+    font-size: 0.9333rem;
+    color: var(--text-dark);
+}
+
+#own-scores {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+}
+
+@media (min-width: 900px) {
+    /* the "Add a score" form as one row: topic, date, value, button;
+       top-aligned so the fields sit on one line even when one has a hint */
+    .own-add .own-form {
+        grid-template-columns: minmax(11rem, 1fr) minmax(9rem, 12rem) minmax(13rem, 1.2fr) auto;
+        align-items: start;
+    }
+}
+
+
+
+.own-section h2 {
+    margin: 0 0 10px;
+    color: var(--brand-orange-text);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.own-section h2 small {
+    font-size: 0.8667rem;
+    font-weight: 400;
+    color: var(--text-grey);
+}
+
+.own-section > p {
+    margin: 0 0 14px;
+    font-size: 0.9333rem;
+}
+
+.own-status {
+    min-height: 1.6em;
+    font-weight: 600;
+}
+
+.own-message,
+.own-notice {
+    min-height: 1.6em;
+    margin: 12px 0 0;
+    font-size: 0.9333rem;
+}
+
+.own-notice:empty,
+.own-preset-note:empty {
+    display: none;
+}
+
+.own-file-note {
+    margin: 14px 0 0;
+    font-size: 0.8rem;
+    color: var(--text-grey);
+}
+
+.own-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.own-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--border-control);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 0.9333rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.own-btn i {
+    color: var(--brand-orange-icon);
+}
+
+.own-btn:hover {
+    border-color: var(--brand-orange);
+    background: rgba(247, 116, 30, 0.08);
+}
+
+.own-btn.primary {
+    background: var(--brand-orange);
+    border-color: var(--brand-orange);
+    color: var(--on-orange);
+}
+
+.own-btn.primary i {
+    color: var(--on-orange);
+}
+
+.own-btn:disabled {
+    background: var(--bg-neutral);
+    border-color: var(--bg-neutral);
+    color: var(--text-grey);
+    cursor: not-allowed;
+}
+
+.own-btn:disabled i {
+    color: var(--text-grey);
+}
+
+/* "About you" in clusters: yourself, treatment, support */
+.own-details {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px 28px;
+}
+
+.own-detail-group h3 {
+    margin: 0 0 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.own-detail-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 16px 28px;
+}
+
+@media (min-width: 900px) {
+    .own-details {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.own-form {
+    display: grid;
+    gap: 16px;
+}
+
+.own-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.own-field label,
+.own-choices legend {
+    font-size: 0.8667rem;
+    font-weight: 600;
+}
+
+.own-field input:not([type="radio"]),
+.own-field select {
+    width: 100%;
+    max-width: 24rem;
+    padding: 10px 12px;
+    border: 1px solid var(--border-control);
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 0.9333rem;
+    color: var(--text-dark);
+}
+
+.own-field [aria-invalid="true"] {
+    border: 2px solid var(--brand-pink-text);
+}
+
+.own-hint {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-grey);
+}
+
+.own-error {
+    margin: 0;
+    font-size: 0.8667rem;
+    font-weight: 600;
+    color: var(--brand-pink-text);
+}
+
+.own-error:empty {
+    display: none;
+}
+
+.own-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.own-choices legend {
+    padding: 0;
+    margin-bottom: 4px;
+}
+
+.own-choices label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    font-weight: 400;
+}
+
+.own-topic-block {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-grey);
+}
+
+.own-topic-block h3 {
+    margin: 0 0 4px;
+    font-size: 1.0667rem;
+}
+
+.own-direction,
+.own-topic-note {
+    margin: 0 0 12px;
+    font-size: 0.8667rem;
+    color: var(--text-grey);
+}
+
+.own-sentence b {
+    color: var(--brand-orange-text);
+}
+
+/* the trend chart with its legend beside it (right), wrapping on narrow
+   screens; the bands note always goes full width underneath */
+.own-chart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    align-items: flex-start;
+    margin: 4px 0 12px;
+}
+
+.own-chart > svg {
+    flex: 1 1 300px;
+    min-width: 0;
+    height: auto;
+    font-family: var(--font-main);
+}
+
+.own-chart .own-chart-legend {
+    flex: 0 1 13rem;
+    min-width: 11rem;
+}
+
+.own-chart .own-bands-note {
+    flex: 1 1 100%;
+}
+
+.own-chart .own-chart-text {
+    font-size: 0.8rem;
+    fill: var(--text-dark);
+}
+
+.own-remove {
+    min-width: 32px;
+    min-height: 32px;
+    border: 1px solid var(--border-control);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+.own-topic-link {
+    color: var(--brand-orange-text);
+    text-decoration: none; /* it is a button-styled link now */
+    border-color: var(--border-grey); /* slightly less punchy than a control border */
+}
+
+/* the "find out more" button sits centred in the tile */
+.own-topic-block > p:has(> .own-topic-link) {
+    text-align: center;
+}
+
+.own-table-title {
+    margin: 18px 0 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dark);
+}
+
+.own-print-header {
+    display: none;
+}
+
+/* the personal block on a topic page; dark is the colour of "you" */
+.own-topic {
+    max-width: 64rem;
+    margin: 0 auto 24px;
+    padding: 14px 18px;
+    border: 1px solid var(--border-grey);
+    border-left: 5px solid var(--text-dark);
+    border-radius: 10px;
+    background: #fff;
+    font-size: 0.9333rem;
+}
+
+.own-topic p {
+    margin: 0 0 6px;
+}
+
+.own-topic-toggle {
+    padding: 6px 12px;
+    border: 1px solid var(--border-control);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-dark);
+    font: inherit;
+    font-size: 0.8667rem;
+    cursor: pointer;
+}
+
+.own-you-tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: var(--text-dark);
+    color: #fff;
+    font-size: 0.7333rem;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.own-preset-note {
+    margin: 8px 0 0;
+    padding: 0 48px;
+    font-size: 0.8667rem;
     color: var(--text-grey);
 }
 
@@ -2708,6 +3296,43 @@ html.mode-dark .bc-card-logo img {
 
     .glossary-term-word {
         text-decoration: none;
+    }
+
+    /* the own-data page prints a clean summary only: the header, footer,
+       toolbar (with the data panel), the intro, the forms, the notices, the
+       remove buttons, the topic links and the support section stay off
+       paper; the note under the tile (not a diagnosis) and the print header
+       come on */
+    body.own-data-page .site-header,
+    body.own-data-page .site-footer,
+    body.own-data-page .page-toolbar,
+    body.own-data-page .own-intro,
+    body.own-data-page .own-where-line,
+    body.own-data-page .own-more-line,
+    body.own-data-page .own-steps,
+    body.own-data-page .own-cards,
+    body.own-data-page .own-form-section,
+    /* on paper both steps come out: the forms stay off, the results print */
+    body.own-data-page .own-notice,
+    body.own-data-page .own-remove,
+    body.own-data-page .own-topic-link,
+    body.own-data-page .own-topic-block p:has(> .own-topic-link),
+    body.own-data-page .support-section,
+    body.own-data-page .tile-divider {
+        display: none !important;
+    }
+
+    body.own-data-page .own-step-group[hidden],
+    body.own-data-page .own-topic-block[hidden] {
+        display: block;
+    }
+
+    body.own-data-page .own-print-header {
+        display: block;
+    }
+
+    body.own-data-page .own-topic-block {
+        break-inside: avoid;
     }
 }
 

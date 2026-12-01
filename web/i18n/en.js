@@ -387,7 +387,16 @@ window.AYA_STRINGS = {
       { "term": "Functioning after treatment", "definition": "Numbers about how AYAs are doing after their treatment: emotionally, physically and in their daily tasks." },
       { "term": "Mental health", "definition": "Numbers about how AYAs feel mentally: anxiety, depression, worry and the support they get." },
       { "term": "AYA", "definition": "Adolescents and Young Adults: people who were between 15 and 39 years old when they were diagnosed with cancer." }
-    ]
+    ],
+    "own_data": [
+  { "term": "Score", "definition": "A number that sums up your answers to a questionnaire." },
+  { "term": "Group", "definition": "People in the STRONG AYA data whose scores are in the same range. The portal shows how many out of 100 young people are in each group." },
+  { "term": "HADS", "definition": "The Hospital Anxiety and Depression Scale: a short list of questions that measures signs of anxiety and depression." },
+  { "term": "EORTC QLQ-C30", "definition": "A questionnaire that is used in many countries to measure the quality of life of people with cancer." },
+  { "term": "EORTC QLQ-AYA", "definition": "A list of questions made for young people with cancer. It asks about worry, relationships and other things that matter at a young age." },
+  { "term": "HL7 FHIR", "definition": "A standard way to store health data in a file, so that different apps can read it." },
+  { "term": "EEHRxF", "definition": "The European electronic health record exchange format: the format Europe is preparing so that people can download and share their own health data. It is not final yet." }
+]
   },
   "help": {
     "module": [
@@ -416,7 +425,19 @@ window.AYA_STRINGS = {
       "Use the <b>accessibility buttons</b> below the purple banner to turn on contrast or dark mode, to make the text larger (<b>Size</b>) or to have the page read aloud (<b>Audio</b>).",
       "<b>Country</b> (in the accessibility bar) chooses the country for the national website for young people with cancer on the topic pages.",
       "<b>Language</b> (in the accessibility bar) shows the languages the portal is available in."
-    ]
+    ],
+    "own_data": [
+  "<b>Return to subjects</b> (top left) brings you back to the list of subjects.",
+  "<b>Your scores stay with you</b>: everything you fill in stays in this browser tab. It is removed when you close the tab, or after 30 minutes without activity. The portal warns you 2 minutes before.",
+  "<b>Download my file</b> saves your scores and details as one file on your device. <b>Open a file</b> reads such a file again on a later visit and adds it to what is in the tab.",
+  "<b>Print or save as PDF</b> opens the print window of your browser with a summary you can read or keep.",
+  "<b>Remove my data</b> removes everything from this tab straight away.",
+  "<b>About you</b> is optional. Your answers set the filters on the topic pages, so you see young people like you.",
+  "<b>Add a score</b>: choose a topic and the date, and fill in the score from your questionnaire results. Ask your doctor or nurse if you do not have your score.",
+  "<b>Your scores</b> shows a chart and a table for each topic. The coloured bands are the groups of young people in the STRONG AYA data, with how many out of 100 are in each group.",
+  "On a <b>topic page</b>, a sentence under the headline tells you which group your latest score falls in. <b>Hide my score</b> takes it away on that page.",
+  "<b>Audio</b> only reads your own scores aloud with a voice that is on your device. <b>Glossary</b> explains the words used on this page."
+]
   },
   "beatcancer": {
     "from": "From {site}",
@@ -471,5 +492,117 @@ window.AYA_STRINGS = {
     "found": "Found with your location: {country}.",
     "denied": "Your browser did not share your location. You can choose your country from the list.",
     "notFound": "Your location could not be found. You can choose your country from the list."
-  }
+  },
+  "ownData": {
+  "statusNone": "There are no scores in this tab.",
+  "statusCount": { "one": "{count} score in this tab.", "other": "{count} scores in this tab." },
+  "statusDetails": "Your details are in this tab.",
+  "statusSaved": "Downloaded.",
+  "statusUnsaved": "Not downloaded yet.",
+  "storageOff": "Your browser does not let the portal keep your scores when you open another page. They stay on this page only.",
+  "chooseTopic": "Choose a topic",
+  "scoreLabel": "Your score",
+  "answerLabel": "Your answer",
+  "what": {
+    "anxiety": "Your HADS anxiety score: a whole number from 0 to 21.",
+    "depression": "Your HADS depression score: a whole number from 0 to 21.",
+    "physical_functioning": "Your EORTC QLQ-C30 score for physical functioning: a number from 0 to 100.",
+    "role_functioning": "Your EORTC QLQ-C30 score for role functioning: a number from 0 to 100.",
+    "emotional_functioning": "Your EORTC QLQ-C30 score for emotional functioning: a number from 0 to 100.",
+    "worry": "Your EORTC QLQ-AYA score for worry: a number from 0 to 100.",
+    "relationships": "Your EORTC QLQ-AYA score for relationships: a number from 0 to 100.",
+    "self_esteem": "Your EORTC QLQ-AYA score for self-esteem: a number from 0 to 100.",
+    "romantic_life": "The answer you gave to the EORTC QLQ-AYA question about your romantic life.",
+    "sex_life": "The answer you gave to the EORTC QLQ-AYA question about your sex life."
+  },
+  "direction": {
+    "anxiety": "A higher score means more signs of anxiety.",
+    "depression": "A higher score means more signs of depression.",
+    "physical_functioning": "A higher score means better physical functioning.",
+    "role_functioning": "A higher score means that daily tasks go better.",
+    "emotional_functioning": "A higher score means that you feel better emotionally.",
+    "worry": "A higher score means more worry.",
+    "relationships": "A higher score means that your relationships are affected more.",
+    "self_esteem": "A higher score means that your self-esteem is affected more.",
+    "romantic_life": "Higher in the chart means that your romantic life is affected more.",
+    "sex_life": "Higher in the chart means that your sex life is affected more."
+  },
+  "errors": {
+    "topic": "Choose a topic.",
+    "date": "Choose a date. It cannot be in the future.",
+    "whole": "Fill in a whole number from {min} to {max}.",
+    "number": "Fill in a number from {min} to {max}.",
+    "answer": "Choose an answer.",
+    "full": "There is no room for more scores. Remove a score first."
+  },
+  "added": "Added: {topic}, {date}.",
+  "changed": "Changed: {topic}, {date}. There was already a score for this date.",
+  "removed": "Removed: {topic}, {date}.",
+  "detailsSaved": "Your details are saved in this tab.",
+  "empty": "You have not added any scores yet.",
+  "tableCaption": "{topic}: your scores",
+  "tableTitle": "Your {topic} over time",
+  "tableDate": "Date",
+  "tableScore": "Score",
+  "tableAnswer": "Answer",
+  "tableGroup": "Group",
+  "tableRemove": "Remove",
+  "removeEntry": "Remove the score of {date}",
+  "noGroupYet": "No group yet: this is your first score",
+  "topicLink": "Find out more about this and related topics",
+  "cardLatest": "Latest score {value} · group {group}",
+  "cardLatestAnswer": "Latest answer {value} · group {group}",
+  "cardFirst": "Latest score {value} · first score",
+  "cardFirstAnswer": "Latest answer {value} · first score",
+  "latestScore": "Your latest score ({score}, on {date}) falls in the group <b>{group}</b>.",
+  "latestAnswer": "Your latest answer ({answer}, on {date}) falls in the group <b>{group}</b>.",
+  "changeLower": {
+    "one": "Your latest score ({score}, on {date}) is {points} point lower than your score before it ({previous}, on {previousDate}). That falls in the group <b>{group}</b>.",
+    "other": "Your latest score ({score}, on {date}) is {points} points lower than your score before it ({previous}, on {previousDate}). That falls in the group <b>{group}</b>."
+  },
+  "changeHigher": {
+    "one": "Your latest score ({score}, on {date}) is {points} point higher than your score before it ({previous}, on {previousDate}). That falls in the group <b>{group}</b>.",
+    "other": "Your latest score ({score}, on {date}) is {points} points higher than your score before it ({previous}, on {previousDate}). That falls in the group <b>{group}</b>."
+  },
+  "changeSame": "Your latest score ({score}, on {date}) is the same as your score before it ({previous}, on {previousDate}). That falls in the group <b>{group}</b>.",
+  "changeNeedsTwo": "Your score is {score} (on {date}). The groups on this page show how a score changed. Add a second score to see your group.",
+  "detailYes": "You answered <b>yes</b> for this topic. That is the group <b>{group}</b>.",
+  "detailNo": "You answered <b>no</b> for this topic. That is the group <b>{group}</b>.",
+  "share": "{count} out of 100 young people are in this group.",
+  "shareFiltered": "{count} out of 100 young people with the chosen filters are in this group.",
+  "notDiagnosis": "This is not medical advice and not a diagnosis. The groups come from test data and may not fit your situation. Please discuss your answers with a healthcare professional, such as the doctor or nurse who treated you.",
+  "hideScore": "Hide my score",
+  "showScore": "Show my score",
+  "hideAnswer": "Hide my answer",
+  "showAnswer": "Show my answer",
+  "youTag": "You",
+  "youTagSpoken": "(your group)",
+  "presetSet": "The filters are set to your details. You can change them.",
+  "presetTooFew": "The filters are not set to your details. There are too few people like you in the data to show a figure.",
+  "chartTitle": "{topic}: your scores over time",
+  "chartSummary": "Line chart of your {count} scores for {topic}, from {first} to {last}. The table below has every score.",
+  "chartSummaryOne": "Chart with your score for {topic} on {date}. The table below has the score.",
+  "bandLabel": "{group}: {count} out of 100",
+  "bandsNote": "The coloured bands show the groups of young people in the STRONG AYA data. These numbers are test data.",
+  "legendYou": "Your scores",
+  "downloaded": "Your file is downloaded. Keep it in a safe place.",
+  "uploadAdded": { "one": "{count} entry added from your file.", "other": "{count} entries added from your file." },
+  "uploadAlready": { "one": "{count} was already here.", "other": "{count} were already here." },
+  "uploadSkipped": { "one": "{count} could not be read and was skipped.", "other": "{count} could not be read and were skipped." },
+  "uploadNothing": "This file has nothing that the portal knows.",
+  "uploadUnreadable": "This file could not be read. Choose a file that you downloaded from this page.",
+  "uploadTooLarge": "This file is too large. Choose a file that you downloaded from this page.",
+  "removeTitle": "Remove your data?",
+  "removeText": "This removes all your scores and details from this tab. You cannot undo this. Download your file first if you want to keep them.",
+  "removeConfirm": "Remove my data",
+  "removedAll": "Your scores and details are removed from this tab.",
+  "idleTitle": "Are you still there?",
+  "idleText": "Nothing happened on this page for a while. Your scores will be removed from this tab in 2 minutes.",
+  "idleKeep": "Keep my data",
+  "idleDownload": "Download and remove",
+  "idleRemoved": "Your scores were removed from this tab after 30 minutes without activity. If you downloaded your file, you can open it again.",
+  "downloadedAndRemoved": "Your file is downloaded and your scores are removed from this tab.",
+  "printTitle": "My scores — STRONG-AYA Info Portal",
+  "printNote": "Printed on {date}. I entered these scores myself. This is not a medical record."
+}
 };

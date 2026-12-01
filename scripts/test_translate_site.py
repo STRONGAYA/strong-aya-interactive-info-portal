@@ -21,7 +21,7 @@ import translate_site as ts  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(REPO, 'web')
 TRANSLATIONS = os.path.join(REPO, 'translations')
-PAGE_COUNT = 18
+PAGE_COUNT = 19
 
 
 class FakeClient:
@@ -139,7 +139,6 @@ class ExtractorTest(unittest.TestCase):
         # the subject card link is not a unit (no direct text): its label span is, its image alt is an attribute
         self.assertIn('Treatment information', sources)
         self.assertFalse(any('subject-label' in source for source in sources))
-        self.assertIn('Young adult waving', [unit.source for unit in modules.attr_units])
         # a list item wrapping a link is the unit, link included
         self.assertIn('<a href="https://strongaya.eu/project/">Project</a>', sources)
         # a paragraph of spans is one unit
@@ -148,12 +147,13 @@ class ExtractorTest(unittest.TestCase):
                       [unit.source for unit in topic.units])
 
     def test_tooltip_attribute_unit(self):
-        page = self.page('modules.html')
+        page = self.page('module_c/anxiety.html')
         tooltips = [unit for unit in page.attr_units if unit.attr == 'data-tooltip']
         self.assertTrue(tooltips)
         self.assertEqual({unit.source for unit in tooltips}, {'Coming soon'})
         self.assertEqual(len({unit.key for unit in tooltips}), 1)
-        # the tooltip on the own-data card sits outside any unit; the one on the fertility span is on the unit itself
+        # the tooltips sit on the filter buttons and the Compare button, which sit
+        # outside any unit (the filter bar and the toolbar have no text of their own)
         self.assertTrue(all(unit.inside is None for unit in tooltips))
 
     def test_attribute_inside_unit_is_noted(self):
@@ -308,7 +308,7 @@ class GenerationTest(unittest.TestCase):
         self.assertIn('<a class="outline-btn" href="modules.html?profile=before">[nl] Explore<span class="visually-hidden">: before treatment</span></a>', root_page)
         self.assertIn('<a href="../index.html">[nl] English version</a>', root_page)
         modules = self.read(self.web, 'nl', 'modules.html')
-        self.assertIn('alt="[nl] Young adult waving"', modules)
+        self.assertIn('<a class="own-data-card" href="own_data.html">', modules)
         self.assertIn('<a class="subject-card" href="module_a/chemotherapy.html" data-subject="treatment">', modules)
 
         # the strings file

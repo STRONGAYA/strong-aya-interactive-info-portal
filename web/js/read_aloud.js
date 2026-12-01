@@ -91,8 +91,14 @@
 
     // --- What is read ---
 
+    // the visitor's own scores are only read by a voice of the device itself: an online voice
+    // would send their text to its maker
+    function personalBlocked(element) {
+        return element.matches('[data-read="personal"]') && !(reader.voice && reader.voice.localService);
+    }
+
     function skipped(element) {
-        return element.nodeType === 1 && element.matches(SKIP);
+        return element.nodeType === 1 && (element.matches(SKIP) || personalBlocked(element));
     }
 
     // Is anything between the element and the block (exclusive) skipped?

@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="css/portal.css"/>
     <script src="i18n/en.js" defer></script>
     <script src="js/portal.js" defer></script>
+    <script src="js/own_data.js" defer></script>
+    <script src="js/own_data_file.js" defer></script>
     <script src="js/read_aloud.js" defer></script>
 </head>
 <body>
@@ -79,6 +81,7 @@
             <div class="tool-buttons">
                 <button class="tool-btn" data-tool="glossary"><i class="fas fa-book" aria-hidden="true"></i>Glossary</button>
                 <button class="tool-btn" data-tool="help"><i class="fas fa-question-circle" aria-hidden="true"></i>Help</button>
+                <a class="tool-btn own-data-btn" href="own_data.html"><i class="fas fa-user-shield" aria-hidden="true"></i>My data</a>
             </div>
         </div>
 
@@ -135,15 +138,13 @@
                     class="fas fa-chevron-right" aria-hidden="true"></i></button>
         </div>
 
-        <!-- Temporarily hidden (hidden attribute): remove "hidden" to show the card again -->
-        <div class="own-data-card" data-tooltip="Coming soon" hidden>
-            <img src="images/waving.png" alt="Young adult waving"/>
+        <a class="own-data-card" href="own_data.html">
+            <img src="images/waving.png" alt=""/>
             <div>
                 <h2>Explore your own data</h2>
-                <p>As a visitor, you cannot see or follow your own health data here. Would you like to become a
-                    member? Please contact us!</p>
+                <p>Add your own scores and see how they change over time. Your scores stay in this browser tab.</p>
             </div>
-        </div>
+        </a>
     </div>
 
     <section class="context-block">

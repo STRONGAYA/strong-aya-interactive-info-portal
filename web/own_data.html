@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-site-root="./">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"/>
+    <link rel="icon" href="images/favicon.png" type="image/png" sizes="32x32"/>
+    <link rel="apple-touch-icon" href="images/favicon.png"/>
+    <title>STRONG-AYA Info Portal — Explore your own data</title>
+    <!-- the same page in the other languages of the portal; kept up to date by scripts/translate_site.py -->
+    <!-- hreflang:start -->
+    <link rel="alternate" hreflang="x-default" href="https://strongaya.github.io/strong-aya-info-portal/own_data.html"/>
+    <link rel="alternate" hreflang="en" href="https://strongaya.github.io/strong-aya-info-portal/own_data.html"/>
+    <!-- hreflang:end -->
+    <!-- the languages of the portal and the choice of language, before anything is drawn -->
+    <script src="i18n/languages.js"></script>
+    <script src="js/i18n.js"></script>
+
+    <link rel="preload" href="webfonts/poppins/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="stylesheet" href="css/poppins-4.004.css"/>
+    <link rel="stylesheet" href="css/font-awesome-6.7.2.min.css"/>
+    <link rel="stylesheet" href="css/portal.css"/>
+    <script src="i18n/en.js" defer></script>
+    <script src="js/visualisation.js" defer></script>
+    <script src="js/portal.js" defer></script>
+    <script src="js/own_data.js" defer></script>
+    <script src="js/own_data_file.js" defer></script>
+    <script src="js/own_data_page.js" defer></script>
+    <script src="js/read_aloud.js" defer></script>
+</head>
+<body class="own-data-page">
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header class="site-header">
+    <div class="header-topbar">
+        <div class="topbar-social" translate="no">
+            <a href="https://www.linkedin.com/company/strong-aya/" aria-label="LinkedIn"><i
+                    class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+            <a href="https://bsky.app/profile/strongaya.eu" aria-label="Bluesky"><i class="fab fa-bluesky" aria-hidden="true"></i></a>
+            <a href="https://www.instagram.com/strongaya_eu/" aria-label="Instagram"><i
+                    class="fab fa-instagram" aria-hidden="true"></i></a>
+        </div>
+        <a class="topbar-mail" href="mailto:info@strongaya.eu" translate="no"><i class="fas fa-envelope" aria-hidden="true"></i>INFO@STRONGAYA.EU</a>
+    </div>
+    <div class="header-main">
+        <a class="site-logo" href="https://strongaya.eu/">
+            <img src="images/weblogo1@2x.png" alt="STRONG-AYA" translate="no"/>
+        </a>
+        <nav class="site-nav">
+            <a href="https://strongaya.eu/">Home</a>
+            <a href="https://strongaya.eu/about-us/">About us <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+            <a href="https://strongaya.eu/our-consortium/">Our consortium</a>
+            <a href="https://strongaya.eu/what-is-ecosystem/">Ecosystems <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+            <a href="https://strongaya.eu/publications/">Resources <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+            <a href="https://strongaya.eu/news/">News &amp; media <i class="fas fa-chevron-down" aria-hidden="true"></i></a>
+        </nav>
+        <a class="contact-btn" href="https://strongaya.eu/contact/">Contact</a>
+    </div>
+    <div class="notice-banner"><b>Please note: this is a test version of the portal, not a finished product.</b>
+        The information shown is part of ongoing research and is not medical advice — please read the full Research
+        Disclaimer at the bottom of this page.
+    </div>
+    <!-- on translated pages: the notice about the translation (scripts/translate_site.py, or js/i18n.js
+         when the browser translates the page) -->
+    <div class="translation-notice" hidden></div>
+</header>
+
+<main id="main-content" class="page">
+    <div class="accessibility-strip">
+        <div class="accessibility-bar" role="group" aria-label="Accessibility settings">
+            <button class="access-btn audio-btn" type="button"><i class="fas fa-volume-up" aria-hidden="true"></i><span class="audio-btn-label">Audio</span></button>
+            <button class="access-btn" data-access="contrast" aria-pressed="false"><i class="fas fa-adjust" aria-hidden="true"></i>Contrast</button>
+            <button class="access-btn" data-access="dark" aria-pressed="false"><i class="fas fa-moon" aria-hidden="true"></i>Dark</button>
+            <button class="access-btn size-btn" type="button" aria-haspopup="dialog"><i class="fas fa-text-height" aria-hidden="true"></i><span class="size-btn-label">Size</span></button>
+            <span class="access-sep" aria-hidden="true"></span>
+            <button class="access-btn language-btn" type="button" aria-haspopup="dialog"><i class="fas fa-language" aria-hidden="true"></i><span class="language-btn-label">Language</span></button>
+            <button class="access-btn country-btn" type="button" aria-haspopup="dialog"><i class="fas fa-earth-europe" aria-hidden="true"></i><span class="country-btn-label">Country</span></button>
+        </div>
+    </div>
+
+    <section class="vis-card own-card">
+        <div class="page-toolbar">
+            <a class="return-link" href="modules.html"><i class="fas fa-chevron-left" aria-hidden="true"></i> Return to subjects</a>
+            <div class="tool-buttons">
+                <button class="tool-btn" data-tool="glossary"><i class="fas fa-book" aria-hidden="true"></i>Glossary</button>
+                <button class="tool-btn" data-tool="help"><i class="fas fa-question-circle" aria-hidden="true"></i>Help</button>
+                <div class="own-actions-wrap">
+                    <button class="tool-btn own-data-btn" id="own-panel-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="own-panel"><i class="fas fa-user-shield" aria-hidden="true"></i>My data</button>
+                    <div class="own-panel" id="own-panel" hidden>
+                        <p class="own-graphic" role="img" aria-label="A house: your information stays in this browser tab, on your device"><i class="fas fa-house" aria-hidden="true"></i></p>
+                        <p class="own-panel-heading">Your information stays with you</p>
+                        <ul class="own-panel-list">
+                            <li>Your information stays in this browser tab. It is not sent to us or to anyone else.</li>
+                            <li>They are removed when you close this tab, or after 30 minutes without activity.</li>
+                            <li>Would you like to keep them? Download your file. You can open it again on your next visit.</li>
+                        </ul>
+                        <p class="own-status notranslate" role="status" translate="no" data-read="personal"></p>
+                        <div class="own-actions">
+                <button type="button" class="own-btn primary" data-own="download"><i class="fas fa-download" aria-hidden="true"></i>Download my file</button>
+                <button type="button" class="own-btn" data-own="upload"><i class="fas fa-folder-open" aria-hidden="true"></i>Open a file</button>
+                <button type="button" class="own-btn" data-own="print"><i class="fas fa-print" aria-hidden="true"></i>Print or save as PDF</button>
+                <button type="button" class="own-btn" data-own="remove"><i class="fas fa-trash" aria-hidden="true"></i>Remove my data</button>
+                <input type="file" id="own-file" accept=".json,application/json,application/fhir+json" hidden/>
+                        </div>
+                        <p class="own-file-note">The file holds health information about you. Keep it in a safe place. It uses
+                            <span translate="no">HL7 FHIR</span>, a standard format for health data. Europe is building its exchange
+                format for health records (<span translate="no">EEHRxF</span>) on the same standard. That format is not
+                            final yet, so we cannot promise that other apps can read your file.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h1 class="card-title">Explore your own data</h1>
+        <p class="own-intro">Add your own answers here. See how they change, and how they compare with other young
+            people with cancer.</p>
+        <p class="own-where-line"><i class="fas fa-lock" aria-hidden="true"></i> Your information stays in this browser tab.
+            Nothing is sent to us or to anyone else.</p>
+        <p class="own-more-line"><a href="#" id="own-more-link">Read more about how your data is kept</a></p>
+
+        <div class="own-steps" role="group" aria-label="The two steps on this page">
+            <button type="button" class="own-step active" id="own-step-answers" data-step="answers" aria-pressed="true"><span class="own-step-num" aria-hidden="true">1</span> Add my answers</button>
+            <button type="button" class="own-step" id="own-step-results" data-step="results" aria-pressed="false"><span class="own-step-num" aria-hidden="true">2</span> See my results</button>
+        </div>
+
+        <div class="own-step-group" id="own-answers">
+        <hr class="tile-divider"/>
+        <section class="own-section own-form-section own-about" aria-labelledby="own-about-title">
+            <h2 id="own-about-title">About you <small>(you can skip this)</small></h2>
+            <p>Add some information about yourself. The portal then sets the filters on the topic pages for you, so you see
+                information about young people like you. You do not have to fill in anything: every field is optional.</p>
+            <div class="own-details">
+                <div class="own-detail-group">
+                    <h3>Yourself</h3>
+                    <div class="own-detail-fields">
+                    <div class="own-field">
+                        <label for="own-sex">Sex</label>
+                        <select id="own-sex" data-detail="sex">
+                            <option value="">I prefer not to say</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="intersex">Intersex</option>
+                        </select>
+                    </div>
+                    <div class="own-field">
+                        <label for="own-cancer-type">Type of cancer</label>
+                        <select id="own-cancer-type" data-detail="cancerType">
+                            <option value="">I prefer not to say</option>
+                            <option value="blood">Blood cancers (such as leukaemia and lymphoma)</option>
+                            <option value="solid">Solid tumours (such as breast or testicular cancer)</option>
+                            <option value="skin">Skin cancer (such as melanoma)</option>
+                            <option value="brain">Brain and nervous system tumours (such as glioma)</option>
+                        </select>
+                    </div>
+                    </div>
+                </div>
+                <div class="own-detail-group">
+                    <h3>Your treatment</h3>
+                    <div class="own-detail-fields">
+                    <div class="own-field">
+                        <label for="own-chemotherapy">Did you receive chemotherapy?</label>
+                        <select id="own-chemotherapy" data-detail="chemotherapy">
+                            <option value="">I prefer not to say</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="own-field">
+                        <label for="own-radiotherapy">Did you receive radiotherapy?</label>
+                        <select id="own-radiotherapy" data-detail="radiotherapy">
+                            <option value="">I prefer not to say</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="own-field">
+                        <label for="own-hormonetherapy">Did you receive hormone therapy?</label>
+                        <select id="own-hormonetherapy" data-detail="hormonetherapy">
+                            <option value="">I prefer not to say</option>
+                            <option value="true">Yes</option>
+                            <option value="false">No</option>
+                        </select>
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr class="tile-divider"/>
+
+        <section class="own-section own-form-section own-add" aria-labelledby="own-add-title">
+            <h2 id="own-add-title">Add a score</h2>
+            <p>Choose a topic, the date and your score. You find your score in the results of a questionnaire that you
+                filled in. Ask your doctor or nurse if you do not have it.</p>
+            <form class="own-form" id="own-add-form" novalidate>
+                <div class="own-field">
+                    <label for="own-topic">Topic</label>
+                    <select id="own-topic" aria-describedby="own-topic-error"></select>
+                    <p class="own-error" id="own-topic-error"></p>
+                </div>
+                <div class="own-field">
+                    <label for="own-date">Date</label>
+                    <input type="date" id="own-date" aria-describedby="own-date-hint own-date-error"/>
+                    <p class="own-hint" id="own-date-hint">The day you filled in the questionnaire.</p>
+                    <p class="own-error" id="own-date-error"></p>
+                </div>
+                <div class="own-field" id="own-value-field" hidden></div>
+                <div><button type="submit" class="own-btn primary"><i class="fas fa-plus" aria-hidden="true"></i>Add score</button></div>
+            </form>
+            <p class="own-message" role="status"></p>
+        </section>
+        </div>
+
+        <div class="own-step-group" id="own-results" hidden>
+        <hr class="tile-divider"/>
+        <section class="own-section own-scores-section own-results" aria-labelledby="own-scores-title">
+            <h2 id="own-scores-title">Your scores</h2>
+            <div class="own-print-header" translate="no"></div>
+            <div class="own-cards" id="own-cards" role="group" aria-label="Your topics"></div>
+            <div id="own-scores" class="notranslate" translate="no" data-read="personal"></div>
+        </section>
+        </div>
+
+        <hr class="tile-divider"/>
+
+        <section class="support-section" aria-labelledby="support-title">
+            <h2 id="support-title">Talk to your doctor or nurse</h2>
+            <p>We recommend discussing your answers, and any questions about them, with a healthcare professional,
+                for example the doctor or nurse who treated you.</p>
+        </section>
+    </section>
+
+    <div class="info-note">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        <div>
+            <p>The groups you are compared with come from test data. They may not fit your situation. A score is a
+                snapshot of one moment. It is not a diagnosis, and a low score does not rule out a problem.</p>
+            <p>Do you have questions about this information? <a href="mailto:info@strongaya.eu">Contact&nbsp;us<span
+                    class="visually-hidden"> by email</span></a>.</p>
+        </div>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-overlay">
+        <div class="footer-content">
+            <div class="footer-col footer-about">
+                <img src="images/footerlogo@2x.png" alt="STRONG-AYA" translate="no"/>
+                <p>STRONG-AYA is an interdisciplinary, multi-stakeholder European network to improve
+                    healthcare services, research and outcomes for adolescents and young adults (AYAs) with
+                    cancer.</p>
+                <p class="research-disclaimer"><b>Research Disclaimer</b><br/>This project is conducted for research
+                    purposes only. The content and outcomes presented are part of ongoing EU-funded research and may
+                    be subject to scientific, technical, and ethical limitations. Information on this website is not
+                    intended for clinical use and should not be interpreted as medical advice.</p>
+                <p class="research-disclaimer"><b>Image Disclaimer</b><br/>The illustrations on this subject
+                    selection page were generated with artificial intelligence (AI) tools.</p>
+            </div>
+            <div class="footer-col">
+                <h2>Other</h2>
+                <ul>
+                    <li><a href="https://strongaya.eu/our-consortium/">Our consortium</a></li>
+                    <li><a href="https://strongaya.eu/ethics-and-governance/">Ethics and governance</a></li>
+                    <li><a href="https://strongaya.eu/what-is-ecosystem/">Ecosystems</a></li>
+                    <li><a href="https://strongaya.eu/project/">Project</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h2>Links</h2>
+                <ul>
+                    <li><a href="https://strongaya.eu/what-is-ecosystem/">How do the ecosystems work?</a></li>
+                    <li><a href="https://strongaya.eu/vision-and-objectives/">Vision and objectives</a></li>
+                    <li><a href="https://strongaya.eu/privacy-declaration/">Privacy declaration</a></li>
+                    <li><a href="https://strongaya.eu/cookie-statement/">Cookie statement</a></li>
+                    <li><a href="https://strongaya.eu/terms-and-conditions/">Terms and conditions</a></li>
+                    <li><a href="accessibility.html">Accessibility statement</a></li>
+                </ul>
+            </div>
+            <div class="footer-col quick-contact">
+                <h2>Quick contact</h2>
+                <div translate="no">+31 020 512 9111</div>
+                <div translate="no">INFO@STRONGAYA.EU</div>
+                <div translate="no">Plesmanlaan 121, 1066 CX, AMSTERDAM</div>
+            </div>
+        </div>
+        <div class="funding-statement">
+            <p>STRONG AYA is funded by the European Union under grant agreement no 101057482. Views and opinions
+                expressed are however those of the author(s) only and do not necessarily reflect those of the European
+                Union or the Health and Digital Executive Agency (HADEA). Neither the European Union nor the granting
+                authority can be held responsible for them.</p>
+            <p>STRONG AYA is also funded by Innovate UK under grants 10038931, 10039273, 10041045, and 10044189. Views
+                and opinions expressed are however those of the author(s) only and do not necessarily reflect those of
+                UK Research and Innovation and Innovate UK. Neither UKRI or the granting authority can be held
+                responsible for them.</p>
+            <div class="funding-logos">
+                <img src="images/eu-logo-1.jpg" alt="Funded by the European Union"/>
+                <img src="images/9f432dd7298f8cda-800x800ar@2x.png" alt="UKRI Innovate UK" translate="no"/>
+            </div>
+        </div>
+        <div class="copyright">© 2026 Strong Aya. All Rights Reserved.</div>
+    </div>
+</footer>
+</body>
+</html>
