@@ -536,19 +536,68 @@ class PageSetTest(unittest.TestCase):
 
     def test_own_data_page_two_steps(self):
         """the page is separated into "1 Add my answers" (the forms) and
-        "2 See my results" (the scores): a step nav links to the two groups."""
+        "2 See my results" (the scores) by a boxed toggle; one group shows
+        at a time (step 2 starts hidden), and the toggle script is wired."""
         src = read('own_data.html')
         self.assertIn('class="own-steps"', src)
-        self.assertIn('href="#own-answers"', src)
-        self.assertIn('href="#own-results"', src)
+        self.assertIn('data-step="answers"', src)
+        self.assertIn('data-step="results"', src)
+        self.assertIn('aria-pressed="true"', src)
         self.assertIn('Add my answers', src)
         self.assertIn('See my results', src)
         # step 1 wraps About you and Add a score; step 2 is the scores section
         answers = src.index('id="own-answers"')
-        results = src.index('id="own-results"')
+        results = src.index('id="own-results" hidden')
         self.assertLess(answers, src.index('own-about-title'))
         self.assertLess(src.index('own-add-form'), results)
         self.assertLess(answers, results)
+        js = read('js/own_data_page.js')
+        self.assertIn('showStep', js)
+        self.assertIn("data-step", js)
+        # the "read more" link must stop the click from bubbling to the
+        # document-level outside-click handler, which would close the panel
+        more = re.search(r"moreLink\.addEventListener\('click', function \(event\) \{(.*?)\}\);", js, re.DOTALL)
+        self.assertIsNotNone(more)
+        self.assertIn('event.stopPropagation()', more.group(1))
+        self.assertIn('panelBtn.click()', more.group(1))
+        # the support section recommends the treating healthcare professional
+        flat = re.sub(r'\s+', ' ', src)
+        self.assertIn('Talk to your doctor or nurse', flat)
+        self.assertIn('the doctor or nurse who treated you', flat)  # also fits survivors
+        self.assertNotIn('overwhelming', flat)
+        # the not-a-diagnosis note stresses it is not medical advice
+        strings = read('i18n/en.js')
+        nd = re.search(r'"notDiagnosis": "(.*?)",', strings).group(1)
+        self.assertIn('not medical advice', nd)
+        self.assertIn('the doctor or nurse who treated you', nd)
+        self.assertIn('"topicLink": "Find out more about this and related topics",', strings)
+        self.assertIn('"tableTitle": "Your {topic} over time",', strings)
+        # the chart grows to the legend height; the table has a title above it
+        chartjs = read('js/own_data_chart.js')
+        self.assertIn('function layout(options, width, height)', chartjs)
+        self.assertIn('legend.offsetHeight > HEIGHT', chartjs)
+        self.assertIn("'own-table-title'", js)
+        # the topic link is a button-styled link, and the chart legend sits
+        # beside the graph (flex row) instead of under it
+        self.assertIn("'own-btn own-topic-link'", js)
+        css = read('css/portal.css')
+        chart = re.search(r'\.own-chart \{(.*?)\}', css, re.DOTALL).group(1)
+        self.assertIn('display: flex', chart)
+        self.assertIn('.own-chart .own-chart-legend', css)
+
+    def test_own_data_results_one_topic_at_a_time(self):
+        """the results step shows one topic at a time: a summary card per
+        topic on top (#own-cards), and only the selected block visible."""
+        src = read('own_data.html')
+        self.assertIn('id="own-cards"', src)
+        self.assertLess(src.index('id="own-cards"'), src.index('id="own-scores"'))
+        js = read('js/own_data_page.js')
+        self.assertIn('own-card-btn', js)
+        self.assertIn('function showTopic', js)
+        self.assertIn("b.hidden = b.id !== 'own-topic-' + topicId", js)
+        strings = read('i18n/en.js')
+        for key in ('cardLatest', 'cardLatestAnswer', 'cardFirst', 'cardFirstAnswer'):
+            self.assertIn('"%s"' % key, strings)
 
     def test_own_data_page_lockdown(self):
         src = read('own_data.html')

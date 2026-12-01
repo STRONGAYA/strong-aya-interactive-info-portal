@@ -167,6 +167,74 @@ a list of European cities:
 python scripts/fetch_europe_countries.py web/data/europe_countries.json
 ```
 
+## Explore your own data
+The page `web/own_data.html` ("Explore your own data", linked from the subjects page and from the
+**My data** button in the toolbar of every page) is open to every visitor,
+without an account. A visitor enters scores they already have — HADS anxiety and depression (0–21), the EORTC
+QLQ-C30 functioning scales and the EORTC QLQ-AYA topics (0–100, the two single questions as one of four answers) —
+with a date, and optionally a few details about themselves (sex, type of cancer, three treatments, mental health
+support). On the topic pages, one sentence under the headline statement says which group of the STRONG AYA data the
+latest score falls in, the legend of that group gets a "You" tag, and the filters can be pre-set from the details.
+
+**Where the data lives, and when it goes.** Everything the visitor enters stays in the browser: the state is kept
+in `sessionStorage` of the tab only (never `localStorage`, cookies, the address or the page title), under the key
+`aya-own-data` in `web/js/own_data.js`. It is removed when the tab closes, on request ("Remove my data"), and after
+30 minutes without activity; a warning dialog 2 minutes before offers **Keep my data** and **Download and remove**.
+A browser that restores a closed tab or a crashed session can bring `sessionStorage` back; the check when the page
+loads then wipes it when the last activity is more than 30 minutes old. Note that `strongaya.github.io` is one
+origin for every GitHub Pages site of the organisation, and `sessionStorage` belongs to the origin and the tab, so a
+page of another STRONG AYA repository opened in the same tab could read the data; a domain of its own for the
+portal would end that. Nothing is sent anywhere: the only requests the feature makes are `fetch` calls for the
+portal's own CSV files in `web/data/`.
+
+**The topics and details** are the table in section 3.2 of `docs/plan_own_data.md`, implemented in `TOPICS` and
+`DETAILS` of `web/js/own_data.js`. The portal does not show questionnaire questions (they are copyrighted); the
+visitor types a score they already have. Every entry is checked (`validateEntry()`): whole numbers 0–21 for HADS,
+0–100 with at most two decimals otherwise, one of the four answers for the two single-question topics, a real
+calendar date between 1980-01-01 and today. At most 500 entries per tab.
+
+**How groups are found.** A level topic (HADS, QLQ-AYA) is grouped by its score: the HADS bands the portal already
+shows (0–7 none, 8–10 mild, 11–14 moderate, 15–21 severe), the QLQ-AYA bands of the README (below 0.5 not at all,
+up to 33.5 a little, up to 67 quite a bit, above 67 very much). The functioning topics compare the latest score
+with the one before it: 10 or more points lower is "declined", 20 or more "declined a lot", 10 or more higher
+"improved", otherwise "stable" — these two limits are **provisional** (`CHANGE_STEP`, `CHANGE_LARGE` in
+`web/js/own_data.js`), published change sizes for the QLQ-C30 are 5 to 10 points for groups and do not apply to
+one person. The wording names the group and never says whether a change is meaningful, good or bad.
+
+**The file.** "Download my file" writes one plain HL7 FHIR R4 (4.0.1) JSON file: a `Bundle` of type `collection`
+with one anonymous `Patient`, one `Device` (this page and the file format version `1.0.0`), one `Observation` per
+detail and per score (`meta.security` PATRPT, category `survey`, the portal's own code first and a SNOMED CT,
+NCI Thesaurus or LOINC code where one fits), and one `Provenance`. The portal's own codes are namespaced under
+`https://strongaya.github.io/strong-aya-info-portal/fhir/CodeSystem/own-data` (one constant, `CODE_SYSTEM` in
+`web/js/own_data_file.js`, to be confirmed by the maintainers) and documented in `web/fhir/CodeSystem/own-data.json`.
+`docs/examples/own_data_sample.json` is a sample download. This is the FHIR release the draft EEHRxF implementing
+regulation names, but the file sets no profile: the portal never claims that a file is "EHDS compliant" or
+"EEHRxF compliant". "Open a file" reads such a file again (unknown codes and values that fail the checks are
+skipped and counted; an entry whose topic and date are already in the tab keeps the tab's value) and merges it with
+what the tab holds. To validate a file by hand, open one with made-up scores only to
+<https://validator.fhir.org> (FHIR 4.0.1) — the validator is someone else's server. "Print or save as PDF" prints a
+clean summary through the browser's own print dialog.
+
+**Lock-down.** The own-data page sends a security policy (`<meta http-equiv="Content-Security-Policy">`) that
+blocks every request to another website. Every element that shows the visitor's own data has `translate="no"` and
+`notranslate`, so browser translation leaves it in the language of the page, and `data-read="personal"`, so the
+read-aloud feature only reads it with a voice on the device itself (`web/js/read_aloud.js`); screen readers read
+everything.
+
+**Tests.** `python3.10 scripts/test_own_data.py` (install the engine first:
+`python3.10 -m pip install --user -r scripts/requirements-dev.txt`) loads the new scripts into the QuickJS engine
+and checks the values, dates, groups, storage, idle timer, the FHIR round trip against the sample, hostile files,
+the pre-set rule, the chart layout, that the scripts of a page share one scope, the strings, the pages and that no
+new script leaks data (`localStorage`, `indexedDB`, `document.cookie`, `XMLHttpRequest`, `sendBeacon`,
+`WebSocket`, `eval(`, and no `fetch` except the portal's own CSVs). Run the whole set of checks of
+`docs/plan_own_data.md` section 6.4 after every change.
+
+**Open points** (none of them blocks the branch) are listed in section 8 of `docs/plan_own_data.md`: questionnaire
+licences and a test with young people are required before the page goes public, the functioning-group limits are
+an assumption, the QLQ-AYA scoring is not public, the namespace of the own codes is the GitHub Pages address for
+now, SNOMED CT needs a member-country licence, the EEHRxF is still a draft, and a data protection officer review
+and a medical device assessment follow after the proof of concept.
+
 ## Glossary
 The **Glossary** button on the subjects page and the topic pages lists the terms of that page (`glossary` in
 `web/i18n/en.js`: one list per page, named after the file, plus `common` on every topic page). Where one of those
