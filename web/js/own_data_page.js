@@ -297,6 +297,47 @@
             drawScores();
         });
 
+        // --- the shares of the STRONG AYA groups, from the topic's CSV ---
+        // topicId -> { shares: { legendId: out of 100 }, bands: [...] } or null when the CSV failed
+        var csvCache = {};
+
+        function legendFor(topicId) {
+            if (typeof VISUALISATION_CONFIGS === 'undefined') return [];
+            var config = VISUALISATION_CONFIGS[topicId];
+            if (config && config.legend && config.legend.complex) return config.legend.complex;
+            if (typeof LEGEND_CONFIGS !== 'undefined' && LEGEND_CONFIGS.functioning) return LEGEND_CONFIGS.functioning.complex;
+            return [];
+        }
+
+        function loadCsvData() {
+            if (typeof VISUALISATION_CONFIGS === 'undefined' || typeof parseCountsCsv === 'undefined') return;
+            Object.keys(OD.TOPICS).forEach(function (topicId) {
+                var config = VISUALISATION_CONFIGS[topicId];
+                if (!config || !config.dataUrl) { csvCache[topicId] = null; return; }
+                fetch(config.dataUrl).then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.text();
+                }).then(function (text) {
+                    var raw = parseCountsCsv(text);
+                    var legend = legendFor(topicId);
+                    var sharesArr = (typeof peopleOutOf100 === 'function' && typeof rawCountForEntry === 'function')
+                        ? peopleOutOf100(legend.map(function (item) { return rawCountForEntry(raw, item); }))
+                        : legend.map(function () { return null; });
+                    var shares = {};
+                    legend.forEach(function (item, i) { shares[item.id] = sharesArr[i]; });
+                    csvCache[topicId] = {
+                        shares: shares,
+                        bands: OD.TOPICS[topicId].grouping === 'change' ? [] :
+                            window.AYA_OWN_DATA_CHART.bandsFor(topicId, legend, shares)
+                    };
+                    drawScores();
+                }).catch(function () {
+                    csvCache[topicId] = null; // no bands, no share
+                    drawScores();
+                });
+            });
+        }
+
         // --- 7. your scores ---
         function groupLabelFor(topicId, groupId, isFunctioning) {
             return isFunctioning
@@ -351,7 +392,10 @@
                 block.setAttribute('aria-labelledby', heading.id);
                 block.appendChild(heading);
                 block.appendChild(el('p', 'own-direction', t('ownData.direction.' + topicId)));
-                block.appendChild(el('div', 'own-chart')); // the chart of milestone 3
+                var chartDiv = el('div', 'own-chart');
+                block.appendChild(chartDiv);
+                var sentence = el('p', 'own-sentence');
+                block.appendChild(sentence);
                 block.appendChild(el('p', 'own-topic-note', t('ownData.notDiagnosis')));
 
                 block.appendChild(el('h4', 'own-table-title', t('ownData.tableTitle', { topic: t('topics.' + topicId) })));
@@ -624,6 +668,7 @@
         }
         fillTopicSelect();
         drawAll();
+        loadCsvData();
         applyTopicParam();
         document.addEventListener('aya-own-data-change', drawAll);
         window.addEventListener('pageshow', drawAll);

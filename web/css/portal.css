@@ -1344,6 +1344,21 @@ a.own-data-card:hover {
     fill: var(--text-dark);
 }
 
+.own-chart .own-chart-axis {
+    stroke: var(--border-grey);
+}
+
+.own-chart .own-chart-value {
+    fill: #1c1c1c;
+    font-weight: 600;
+}
+
+.own-bands-note {
+    margin: 8px 0 0;
+    font-size: 0.8667rem;
+    color: var(--text-grey);
+}
+
 .own-remove {
     min-width: 32px;
     min-height: 32px;
@@ -3344,8 +3359,13 @@ html.mode-dark .bc-card-logo img {
 @media (forced-colors: active) {
     .legend-color-box,
     .icon-color-indicator,
-    .person-icon {
+    .person-icon,
+    .own-chart svg {
         forced-color-adjust: none;
+    }
+
+    .own-chart .own-chart-plot {
+        outline: 1px solid CanvasText;
     }
 
     .access-btn.active,

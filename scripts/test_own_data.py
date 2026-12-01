@@ -345,7 +345,7 @@ class IdleTest(unittest.TestCase):
 class PageSetTest(unittest.TestCase):
     """6.3: the whole page set — one scope, strings, pages, no leaks."""
 
-    NEW_SCRIPTS = ['js/own_data.js', 'js/own_data_file.js', 'js/own_data_page.js']
+    NEW_SCRIPTS = ['js/own_data.js', 'js/own_data_file.js', 'js/own_data_chart.js', 'js/own_data_page.js']
 
     def pages(self):
         return sorted(glob.glob(os.path.join(WEB, '*.html')) +
@@ -815,6 +815,101 @@ class FileTest(unittest.TestCase):
                                '})()')
         actual = {c['code']: c['display'] for c in cs['concept']}
         self.assertEqual(actual, expected)
+
+
+class ChartTest(unittest.TestCase):
+    """6.2: the chart layout — the pure layout(options, width) of own_data_chart.js (3.8)."""
+
+    def setUp(self):
+        self.ctx = engine('js/own_data.js', 'js/own_data_chart.js')
+
+    def layout(self, topic, entries, bands, width=600):
+        return js(self.ctx, '(function () { var o = { topicId: %s, entries: %s, bands: %s };'
+                             '    return AYA_OWN_DATA_CHART.layout(o, %d); })()' % (
+            json.dumps(topic), json.dumps(entries), json.dumps(bands), width))
+
+    def bands_for(self, topic, legend, shares):
+        return js(self.ctx, 'AYA_OWN_DATA_CHART.bandsFor(%s, %s, %s)' % (
+            json.dumps(topic), json.dumps(legend), json.dumps(shares)))
+
+    def fake_legend(self, topic):
+        """A detailed legend (top band first) with the group ids of the topic."""
+        ids = {'anxiety': ['severe', 'moderate', 'mild', 'none'],
+               'worry': ['veryMuch', 'quiteABit', 'aLittle', 'notAtAll']}[topic]
+        return [{'id': i, 'label': i, 'color': '#949494'} for i in ids]
+
+    def test_scale_domains_edges_and_ticks(self):
+        cases = {
+            'anxiety': ([0, 21], [7.5, 10.5, 14.5], [0, 8, 11, 15, 21]),
+            'worry': ([-8, 100], [0.5, 33.5, 67], [0, 33, 67, 100]),
+            'romantic_life': ([-16.67, 116.67], [16.67, 50, 83.33], [0, 33.33, 66.67, 100]),
+            'physical_functioning': ([0, 100], [], [0, 25, 50, 75, 100])
+        }
+        for topic, (domain, edges, ticks) in cases.items():
+            geom = self.layout(topic, [{'date': '2026-11-01', 'value': 1}], [], 600)
+            self.assertEqual(geom['domain'], domain, topic)
+            self.assertEqual(geom['scale']['edges'], edges, topic)
+            self.assertEqual([t['value'] for t in geom['yTicks']], ticks, topic)
+
+    def test_answer_scale_tick_labels_are_the_answers(self):
+        geom = self.layout('romantic_life', [{'date': '2026-11-01', 'value': 0}], [], 600)
+        labels = [t['label'] for t in geom['yTicks']]
+        for answer in ('notAtAll', 'aLittle', 'quiteABit', 'veryMuch'):
+            self.assertTrue(any(answer in label for label in labels), labels)
+
+    def test_bands_bottom_to_top_with_scale_edges(self):
+        bands = self.bands_for('anxiety', self.fake_legend('anxiety'), {'severe': 8, 'moderate': 12, 'mild': 13, 'none': 67})
+        self.assertEqual([b['id'] for b in bands], ['none', 'mild', 'moderate', 'severe'])
+        self.assertEqual([(b['from'], b['to']) for b in bands],
+                         [(0, 7.5), (7.5, 10.5), (10.5, 14.5), (14.5, 21)])
+        self.assertEqual(bands[0]['share'], 67)
+        bands = self.bands_for('worry', self.fake_legend('worry'), None)
+        self.assertEqual([(b['from'], b['to']) for b in bands],
+                         [(-8, 0.5), (0.5, 33.5), (33.5, 67), (67, 100)])
+
+    def test_band_edge_value_is_in_the_band_level_group_names(self):
+        for topic in ('anxiety', 'worry'):
+            bands = self.bands_for(topic, self.fake_legend(topic), None)
+            geom = self.layout(topic, [{'date': '2026-11-01', 'value': 1}], bands, 600)
+            for edge in geom['scale']['edges']:
+                group = js(self.ctx, 'AYA_OWN_DATA.levelGroup(%s, %s)' % (json.dumps(topic), json.dumps(edge)))
+                self.assertIsNotNone(group, (topic, edge))
+                containing = [b for b in geom['bands'] if b['id'] == group and b['from'] <= edge <= b['to']]
+                self.assertTrue(containing, (topic, edge, group, geom['bands']))
+
+    def test_one_entry_sits_in_the_middle(self):
+        geom = self.layout('anxiety', [{'date': '2026-11-01', 'value': 9}], [], 600)
+        self.assertEqual(len(geom['points']), 1)
+        middle = geom['plot']['x'] + geom['plot']['w'] / 2
+        self.assertAlmostEqual(geom['points'][0]['x'], middle, places=6)
+
+    def test_later_dates_have_larger_x(self):
+        entries = [{'date': '2026-10-01', 'value': 5}, {'date': '2026-11-01', 'value': 9},
+                   {'date': '2026-12-01', 'value': 3}]
+        geom = self.layout('anxiety', entries, [], 600)
+        xs = [p['x'] for p in geom['points']]
+        self.assertEqual(xs, sorted(xs))
+        self.assertTrue(geom['points'][-1]['newest'])
+        self.assertFalse(geom['points'][0]['newest'])
+
+    def test_width_and_margins(self):
+        geom = self.layout('anxiety', [{'date': '2026-11-01', 'value': 9}], [], 600)
+        self.assertEqual(geom['width'], 600)
+        self.assertEqual(geom['height'], 300)
+        self.assertEqual(geom['margin'], {'left': 44, 'right': 16, 'top': 12, 'bottom': 40})
+        self.assertEqual(geom['plot']['w'], 600 - 44 - 16)
+        narrow = self.layout('anxiety', [{'date': '2026-11-01', 'value': 9}], [], 200)
+        self.assertEqual(narrow['width'], 280)  # at least 280
+
+    def test_x_tick_labels(self):
+        entries = [{'date': '2026-%02d-01' % m, 'value': 5} for m in range(1, 11)]  # ten entries
+        geom = self.layout('anxiety', entries, [], 600)
+        labels = [t['label'] for t in geom['xTicks']]
+        self.assertEqual(labels[0], entries[0]['date'] and labels[0])  # first kept
+        self.assertIn(entries[-1]['date'], ' '.join(labels) + entries[-1]['date'])
+        self.assertLessEqual(len(labels), 6)  # first, last and up to 4 spread ones
+        few = self.layout('anxiety', entries[:3], [], 600)
+        self.assertEqual(len(few['xTicks']), 3)  # at most 6 dates: every date
 
 
 if __name__ == '__main__':

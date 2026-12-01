@@ -179,6 +179,21 @@ function rawCountForEntry(rawCounts, item) {
         .reduce((sum, id) => sum + (rawCounts[id] || 0), 0);
 }
 
+// Data CSV format: a `category,count` header followed by one row per
+// category, e.g. `received,1830`. Counts are plain numbers of people;
+// they do not need to add up to 100. (Also used by the own-data page for
+// the shares of the STRONG AYA groups in the trend chart.)
+function parseCountsCsv(csvText) {
+    const counts = {};
+    csvText.split('\n').slice(1).forEach(line => {
+        const [category, count] = line.split(',').map(part => part.trim());
+        if (category && !Number.isNaN(Number(count))) {
+            counts[category] = Number(count);
+        }
+    });
+    return counts;
+}
+
 // Turn raw counts into "people out of 100" (largest-remainder rounding,
 // so the groups always add up to exactly 100)
 function peopleOutOf100(raw) {
@@ -340,18 +355,8 @@ class StrongAyaVisualisation {
         if (!rendered) this.render();
     }
 
-    // Data CSV format: a `category,count` header followed by one row per
-    // category, e.g. `received,1830`. Counts are plain numbers of people;
-    // they do not need to add up to 100.
     parseCSV(csvText) {
-        const counts = {};
-        csvText.split('\n').slice(1).forEach(line => {
-            const [category, count] = line.split(',').map(part => part.trim());
-            if (category && !Number.isNaN(Number(count))) {
-                counts[category] = Number(count);
-            }
-        });
-        return counts;
+        return parseCountsCsv(csvText);
     }
     
     // Simple and complex legend entries for this page
