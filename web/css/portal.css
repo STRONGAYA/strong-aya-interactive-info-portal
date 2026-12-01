@@ -1387,6 +1387,10 @@ a.own-data-card:hover {
     color: var(--text-dark);
 }
 
+a.tool-btn {
+    text-decoration: none;
+}
+
 .own-print-header {
     display: none;
 }
@@ -3216,6 +3220,10 @@ html.mode-dark .bc-card-logo img {
 @media (max-width: 640px) {
     .filter-bar {
         position: relative;
+        padding: 0;
+    }
+
+    .own-preset-note {
         padding: 0;
     }
 

@@ -1129,7 +1129,7 @@ document.addEventListener('DOMContentLoaded', function () {
         'script, style, template, dialog, nav, [aria-hidden="true"], .visually-hidden, [translate="no"], ' +
         '[contenteditable], [role="img"], .accessibility-strip, .read-aloud-bar, .page-toolbar, .filter-bar, ' +
         '.topic-nav, .explore-topics-wrap, .support-section, .translation-notice, .icon-category-header, ' +
-        '.glossary-term';
+        '.own-topic, .own-preset-note, .own-status, .own-message, .own-notice, #own-scores, .glossary-term';
     const GLOSSARY_SECTIONS = '.vis-statement, .visualisation-container, .info-note, .context-block, .own-data-card';
     const glossaryRoot = document.getElementById('main-content') || document.querySelector('main');
     const glossaryWords = glossaryEntries.filter(function (entry) { return entry.text; })

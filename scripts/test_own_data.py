@@ -345,7 +345,7 @@ class IdleTest(unittest.TestCase):
 class PageSetTest(unittest.TestCase):
     """6.3: the whole page set — one scope, strings, pages, no leaks."""
 
-    NEW_SCRIPTS = ['js/own_data.js', 'js/own_data_file.js', 'js/own_data_chart.js', 'js/own_data_page.js']
+    NEW_SCRIPTS = ['js/own_data.js', 'js/own_data_file.js', 'js/own_data_chart.js', 'js/own_data_page.js', 'js/own_data_topic.js']
 
     def pages(self):
         return sorted(glob.glob(os.path.join(WEB, '*.html')) +
@@ -910,6 +910,46 @@ class ChartTest(unittest.TestCase):
         self.assertLessEqual(len(labels), 6)  # first, last and up to 4 spread ones
         few = self.layout('anxiety', entries[:3], [], 600)
         self.assertEqual(len(few['xTicks']), 3)  # at most 6 dates: every date
+
+
+class PresetRuleTest(unittest.TestCase):
+    """6.2: the pre-set rule of the filters from the visitor's details
+    (visualisation.js presetFilters, plan 3.12 change 4)."""
+
+    def setUp(self):
+        ctx = quickjs.Context()
+        ctx.eval(STUBS)
+        ctx.eval('var document = { addEventListener: function () {}, querySelector: function () { return null; } };')
+        ctx.eval(read('js/visualisation.js'))
+        self.ctx = ctx
+
+    def preset(self, saved, wanted):
+        return js(self.ctx, 'presetFilters(%s, %s)' % (jlit(saved), jlit(wanted)))
+
+    def test_no_details(self):
+        self.assertEqual(self.preset({}, None),
+                         {'filters': {}, 'filtersBy': None, 'note': None})
+
+    def test_details_with_enough_people(self):
+        wanted = {'cancerType': 'blood', 'sex': 'female'}
+        self.assertEqual(self.preset({}, wanted),
+                         {'filters': wanted, 'filtersBy': 'details', 'note': 'presetSet'})
+
+    def test_intersex_too_few_people(self):
+        wanted = {'cancerType': 'all', 'sex': 'intersex'}
+        self.assertEqual(self.preset({}, wanted),
+                         {'filters': {}, 'filtersBy': 'details', 'note': 'presetTooFew'})
+
+    def test_choice_made_by_hand_wins(self):
+        saved = {'filters': {'sex': 'male'}, 'filtersBy': 'visitor'}
+        wanted = {'cancerType': 'blood', 'sex': 'female'}
+        self.assertEqual(self.preset(saved, wanted),
+                         {'filters': {'sex': 'male'}, 'filtersBy': 'visitor', 'note': None})
+
+    def test_details_removed_after_a_preset(self):
+        saved = {'filters': {'cancerType': 'blood', 'sex': 'female'}, 'filtersBy': 'details'}
+        self.assertEqual(self.preset(saved, None),
+                         {'filters': {}, 'filtersBy': None, 'note': None})
 
 
 if __name__ == '__main__':

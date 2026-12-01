@@ -166,7 +166,7 @@ class ExtractorTest(unittest.TestCase):
 
     def test_links_and_paths(self):
         page = self.page('module_a/chemotherapy.html')
-        self.assertEqual(page.links, {'../modules.html', '../accessibility.html', 'chemotherapy.html', 'hormonetherapy.html', 'radiotherapy.html'})
+        self.assertEqual(page.links, {'../modules.html', '../accessibility.html', '../own_data.html', 'chemotherapy.html', 'hormonetherapy.html', 'radiotherapy.html'})
         values = {attr.value for attr in page.path_attrs}
         self.assertIn('../css/portal.css', values)
         self.assertIn('../i18n/en.js', values)

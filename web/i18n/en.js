@@ -407,7 +407,7 @@ window.AYA_STRINGS = {
       "The <b>figure</b> shows 100 person icons; each icon stands for 1 out of 100 people. The <b>legend</b> next to it explains what each colour means.",
       "Use the <b>arrow buttons</b> below the figure to go to the topic before or after this one.",
       "<b>Explore all topics</b> opens a list of all topics in this subject.",
-      "<b>Glossary</b> explains the words used on this page. A word with a small question mark (<b>?</b>) is in the Glossary too: click it to read what it means. <b>Compare</b> is coming soon.",
+      "<b>Glossary</b> explains the words used on this page. A word with a small question mark (<b>?</b>) is in the Glossary too: click it to read what it means. <b>Compare</b> opens the page where you can add your own scores and compare them.",
       "<b>Want to know more, or do you find the information overwhelming?</b> (near the bottom) tells you where to find support. It also shows articles about this topic from beatcancer.eu and, if your country has one, a national website for young people with cancer. They open in a new tab.",
       "<b>Country</b> (in the accessibility bar at the top) sets the country for that national website. The portal guesses it from the settings of your browser. You can choose another country there, or let your browser find it with your location.",
       "<b>Language</b> (in the accessibility bar) shows the languages the portal is available in. If yours is not among them, your browser may be able to translate the page.",

@@ -238,6 +238,48 @@ function saveVisState(changes) {
     } catch (e) { /* storage unavailable: the choices are simply not kept */ }
 }
 
+// The pre-set of the filters from the visitor's own details (plan 3.12):
+// pure, so the tests can call it. `saved` is the stored vis state, `wanted`
+// is AYA_OWN_DATA.detailFilters() or null. A combination with too few people
+// gets no pre-set; a choice made by hand (filtersBy 'visitor') wins for the
+// rest of the visit; removed details clear a pre-set.
+function presetFilters(saved, wanted) {
+    const filters = (saved && saved.filters) || {};
+    if (saved && saved.filtersBy === 'visitor') {
+        return { filters: filters, filtersBy: 'visitor', note: null };
+    }
+    if (wanted && (FILTER_PLACEHOLDER_COUNTS[wanted.cancerType] || {})[wanted.sex] === INSUFFICIENT_DATA) {
+        return { filters: {}, filtersBy: 'details', note: 'presetTooFew' };
+    }
+    if (wanted) {
+        return { filters: wanted, filtersBy: 'details', note: 'presetSet' };
+    }
+    if (saved && saved.filtersBy === 'details') {
+        return { filters: {}, filtersBy: null, note: null };
+    }
+    return { filters: filters, filtersBy: (saved && saved.filtersBy) || null, note: null };
+}
+
+// The note under the filter bar: created once, empty when there is nothing
+// to say (a status region must exist before its text changes)
+function presetNoteElement() {
+    const filterBar = document.querySelector('.vis-card .filter-bar');
+    if (!filterBar || !filterBar.parentNode) return null;
+    let note = filterBar.nextElementSibling;
+    if (!note || !note.classList.contains('own-preset-note')) {
+        note = document.createElement('p');
+        note.className = 'own-preset-note';
+        note.setAttribute('role', 'status');
+        filterBar.parentNode.insertBefore(note, filterBar.nextSibling);
+    }
+    return note;
+}
+
+function showPresetNote(note) {
+    const el = presetNoteElement();
+    if (el) el.textContent = note ? t('ownData.' + note) : '';
+}
+
 class StrongAyaVisualisation {
     constructor(containerId, dataConfig) {
         this.containerId = containerId;
@@ -341,7 +383,11 @@ class StrongAyaVisualisation {
     // for the next page.
     restoreState() {
         const saved = loadVisState();
-        const filters = saved.filters || {};
+        const wanted = window.AYA_OWN_DATA ? window.AYA_OWN_DATA.detailFilters() : null;
+        const preset = presetFilters(saved, wanted);
+        saveVisState({ filters: preset.filters, filtersBy: preset.filtersBy });
+        showPresetNote(preset.note);
+        const filters = preset.filters;
         let rendered = false;
         if (saved.view && saved.view !== this.currentView) {
             this.switchView(saved.view);
@@ -648,14 +694,12 @@ class StrongAyaVisualisation {
     render() {
         if (!this.visArea) return;
         this.announce('');
-        
+
         // Too few people in the selected group: show the notice instead
         // of any visualisation, whatever view is selected
         if (this.insufficientData) {
             this.renderInsufficientData();
-            return;
-        }
-        
+        } else {
         switch (this.currentView) {
             case 'iconArrayComplex':
                 this.renderIconArrayComplex();
@@ -674,6 +718,9 @@ class StrongAyaVisualisation {
                 this.renderIconArraySimple();
                 break;
         }
+        }
+        // the own-data block on the page follows every render
+        document.dispatchEvent(new CustomEvent('aya-vis-render', { detail: { vis: this } }));
     }
     
     renderIconArraySimple() {
@@ -805,7 +852,7 @@ class StrongAyaVisualisation {
             ? `<span>${category.description}</span>`
             : '';
         return `
-            <div class="legend-item">
+            <div class="legend-item" data-legend-id="${category.id}">
                 <div class="legend-color-box" style="background: ${category.color};" aria-hidden="true"></div>
                 <div class="legend-label">
                     <strong>${category.label}</strong>
@@ -1437,7 +1484,8 @@ function initFilterDropdowns(vis) {
                 const update = {};
                 update[wrap.dataset.filter] = option.dataset.value;
                 vis.applyFilters(update);
-                saveVisState({ filters: vis.filters });
+                saveVisState({ filters: vis.filters, filtersBy: 'visitor' });
+                showPresetNote(null); // the visitor's own choice wins from now on
             });
         });
         
