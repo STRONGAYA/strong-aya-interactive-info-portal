@@ -16,8 +16,10 @@ on:
   #   branches: [ "main" ]
 
     # Trigger the workflow on push to the /web directory on the main branch
+    # (plus feature/own-data on the test fork strong-aya-interactive-info-portal;
+    #  remove that branch again when the feature merges to main)
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feature/own-data" ]
     paths:
       - 'web/**'
 

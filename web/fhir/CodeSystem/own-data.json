@@ -1,6 +1,6 @@
 {
   "resourceType": "CodeSystem",
-  "url": "https://strongaya.github.io/strong-aya-info-portal/fhir/CodeSystem/own-data",
+  "url": "https://strongaya.github.io/strong-aya-interactive-info-portal/fhir/CodeSystem/own-data",
   "version": "1.0.0",
   "name": "StrongAyaOwnData",
   "title": "STRONG-AYA Info Portal: own data codes",

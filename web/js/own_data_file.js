@@ -19,7 +19,9 @@
 
     // namespace of the portal's own codes; to be confirmed by the maintainers
     // before the portal goes public (docs/plan_own_data.md, section 8)
-    var CODE_SYSTEM = 'https://strongaya.github.io/strong-aya-info-portal/fhir/CodeSystem/own-data';
+    // TEMPORARY on the test fork (strong-aya-interactive-info-portal); revert to the production
+    // address before this branch merges to main.
+    var CODE_SYSTEM = 'https://strongaya.github.io/strong-aya-interactive-info-portal/fhir/CodeSystem/own-data';
     var FILE_FORMAT_VERSION = '1.0.0';
 
     var PATRPT = {
